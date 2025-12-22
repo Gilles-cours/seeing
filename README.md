@@ -10,6 +10,22 @@ Ce projet permet d'accéder aux données de modèles météorologiques (GFS, ECM
 - **Prévisions de nuits claires** : Analyse de la couverture nuageuse et conditions d'observation
 - **Statistiques détaillées** : Meilleures périodes d'observation, scores de qualité
 
+### 🔬 Deux Modèles de Prévision du Seeing
+
+Le projet propose **deux approches** pour calculer le seeing :
+
+1. **Modèle Empirique** (`SeeingForecaster`)
+   - Approche simplifiée avec pondérations empiriques
+   - Rapide et facile à utiliser
+   - Bon pour une première estimation
+
+2. **Modèle Physique CN²** (`PhysicalSeeingForecaster`) ⭐ **RECOMMANDÉ**
+   - Basé sur la vraie physique de la turbulence optique
+   - Utilise CN² (constante de structure) et le paramètre de Fried (r₀)
+   - Plus rigoureux scientifiquement
+   - Fournit des informations sur les couches atmosphériques
+   - Voir [docs/CN2_MODEL_EXPLAINED.md](docs/CN2_MODEL_EXPLAINED.md) pour les détails
+
 ## 🚀 Installation
 
 ### Prérequis
@@ -63,22 +79,56 @@ prediction = clear_forecaster.predict_clear_nights_count(night_quality, days=7)
 print(f"Nuits claires prévues: {prediction['clear_nights']}/{prediction['total_nights_analyzed']}")
 ```
 
+### 🔬 Modèle Physique CN² (Recommandé)
+
+```python
+from astro_seeing import WeatherDataProvider, PhysicalSeeingForecaster
+
+# Configuration
+weather = WeatherDataProvider(latitude=42.9369, longitude=0.1411, elevation=2877)
+weather_data = weather.get_forecast_data(days=7)
+
+# Calculer le seeing avec le modèle physique
+physical_forecaster = PhysicalSeeingForecaster(
+    site_elevation=2877,
+    wavelength=0.5e-6,  # 500 nm (lumière verte)
+    telescope_diameter=0.2  # 20 cm
+)
+
+seeing_forecast = physical_forecaster.calculate_seeing(weather_data)
+summary = physical_forecaster.generate_summary(seeing_forecast)
+
+print(f"Seeing moyen: {summary['avg_seeing_arcsec']:.2f}\"")
+print(f"Paramètre de Fried (r₀): {summary['avg_r0_cm']:.1f} cm")
+print(f"CN² surface: {summary['avg_cn2_surface']:.2e} m^(-2/3)")
+```
+
 ### Exemples fournis
 
 Le dossier `examples/` contient plusieurs exemples :
 
-1. **basic_usage.py** : Utilisation complète avec affichage détaillé
+1. **physical_model_example.py** : Modèle physique CN² complet ⭐
    ```bash
    cd examples
+   python physical_model_example.py
+   ```
+
+2. **compare_models.py** : Comparaison empirique vs physique
+   ```bash
+   python compare_models.py
+   ```
+
+3. **basic_usage.py** : Utilisation modèle empirique
+   ```bash
    python basic_usage.py
    ```
 
-2. **custom_location.py** : Analyse comparative de plusieurs sites
+4. **custom_location.py** : Analyse comparative de plusieurs sites
    ```bash
    python custom_location.py
    ```
 
-3. **export_data.py** : Exportation des données vers CSV
+5. **export_data.py** : Exportation des données vers CSV
    ```bash
    python export_data.py
    ```
