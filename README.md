@@ -47,6 +47,35 @@ pip install -e .
 
 ## 📖 Utilisation
 
+### 🌡️ Nouveau : Extraction de Température WRF
+
+Le projet inclut maintenant un module pour extraire la température depuis les fichiers de sortie du modèle WRF (Weather Research and Forecasting) :
+
+```python
+from datetime import datetime
+from astro_seeing import WRFTemperatureProvider
+
+# Charger un fichier WRF
+with WRFTemperatureProvider('wrfout_d01_2024-01-01_00:00:00') as wrf:
+    # Extraire la température à une position et un temps donnés
+    temperature = wrf.get_temperature_celsius(
+        latitude=42.9369,   # Pic du Midi
+        longitude=0.1411,
+        altitude=2877.0,    # mètres
+        datetime_obj=datetime(2024, 1, 1, 12, 0, 0)
+    )
+    print(f"Température: {temperature:.2f} °C")
+```
+
+**Installation des dépendances WRF :**
+```bash
+pip install -r requirements-wrf.txt
+```
+
+**Documentation complète :** Voir [docs/WRF_TEMPERATURE_GUIDE.md](docs/WRF_TEMPERATURE_GUIDE.md)
+
+---
+
 ### Exemple basique
 
 ```python
